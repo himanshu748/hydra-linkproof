@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>hydra-linkproof: SelfGraph + HydraDB vs vector RAG</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:1100px;margin:24px auto;padding:0 16px;color:#1b1b1f;background:#fafafa}
+h1{font-size:22px;margin:0 0 4px}.sub{color:#555;margin-bottom:16px}
+table{border-collapse:collapse;width:100%;margin:12px 0;background:#fff}td,th{border:1px solid #ddd;padding:6px 8px;text-align:left;font-size:14px}
+th{background:#f0f0f3}.q{background:#fff;border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.m h4{margin:4px 0;font-size:13px}
+.hit{color:#0a7a32;font-weight:600}.miss{color:#888}.path{font-size:12px;color:#444;background:#f4f4f7;padding:6px;border-radius:6px;margin-top:4px}
+input{width:100%;padding:8px;font-size:15px;margin:8px 0}@media(max-width:800px){.grid{grid-template-columns:1fr}}
+</style></head><body>
+<h1>hydra-linkproof</h1>
+<div class="sub">Multi-hop "who is connected to whom" evidence retrieval. SelfGraph turns text into a graph in HydraDB; we compare it with BM25 and vector RAG on the same passages. Gold supporting passages are <span class="hit">green</span>. Source: <a href="https://github.com/himanshu748/hydra-linkproof">github.com/himanshu748/hydra-linkproof</a> (run <code>make eval</code> to reproduce).</div>
+<div id="sum"></div><input id="f" placeholder="Filter questions..."><div id="list"></div>
+<script>
+const D=__DATA__;const S=D.summary,M=Object.keys(S.methods);
+let t='<table><tr><th>method</th>'+D.cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>';
+for(const m of M)t+='<tr><td>'+m+'</td>'+D.cols.map(c=>'<td>'+(S.methods[m][c]??'')+'</td>').join('')+'</tr>';
+document.getElementById('sum').innerHTML='<p>'+S.benchmark+', '+S.n_questions+' questions, '+S.corpus_passages+' passages.</p>'+t+'</table>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function draw(f){const L=D.rows.filter(r=>!f||r.q.toLowerCase().includes(f.toLowerCase())).slice(0,80);
+document.getElementById('list').innerHTML=L.map(r=>'<div class="q"><b>'+esc(r.q)+'</b><br>Gold answer: '+esc(r.gold)+' | gold passages: '+r.gold_titles.map(esc).join(', ')+
+'<div class="grid">'+M.map(m=>{const x=r[m];if(!x)return'';const p=x.path||{};return'<div class="m"><h4>'+m+' (recall@5 '+x.r5+')</h4><ol>'+x.sources.map(s=>'<li class="'+(r.gold_titles.includes(s)?'hit':'miss')+'">'+esc(s)+'</li>').join('')+'</ol>'+
+(p.seeds?'<div class="path">seeds: '+p.seeds.map(esc).join(', ')+'<br>'+(p.relations||[]).slice(0,4).map(esc).join('<br>')+'</div>':'')+'</div>'}).join('')+'</div></div>').join('')}
+draw('');document.getElementById('f').oninput=e=>draw(e.target.value);
+</script></body></html>

@@ -1,0 +1,6 @@
+.venv/
+.hydradb/
+data/
+scratch/
+__pycache__/
+*.sqlite
