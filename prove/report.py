@@ -22,6 +22,5 @@ for n in names:
         rows.setdefault(r["id"], {"q": r["question"], "gold": r["gold"], "gold_titles": r["gold_titles"]})[n] = {
             "sources": [s["title"] for s in r["sources"]], "r5": r["recall@5"], "path": r.get("path", {})}
 os.makedirs("docs", exist_ok=True)
-data = json.dumps({"summary": S, "rows": list(rows.values()), "cols": cols})
-page = open("prove/explorer.html").read().replace("__DATA__", data.replace("</", "<\\/"))
-open("docs/index.html", "w").write(page)
+json.dump({"summary": S, "rows": list(rows.values()), "cols": cols}, open("docs/data.json", "w"))
+open("docs/index.html", "w").write(open("prove/explorer.html").read())

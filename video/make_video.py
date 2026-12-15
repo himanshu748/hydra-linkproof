@@ -55,7 +55,7 @@ slide("Every answer shows its path", [f"Q: {ex['question']}", f"Gold answer: {ex
 slide("Who pays", ["KYC / EDD / PEP screening teams at fintechs and payment companies,", "investigative newsrooms and OSINT teams.", "",
       "They need every link sourced for auditors and editors.", "Per-seat workspace + per-check API, self-hosted HydraDB option."], 7)
 slide("Try it", ["github.com/himanshu748/hydra-linkproof", "", "make setup && make data && make eval", "",
-      "Results explorer: himanshu748.github.io/hydra-linkproof"], 6)
+      "Live results explorer: huggingface.co/spaces/HIMANSHUKUMARJHA/hydra-linkproof"], 6)
 with open("video/list.txt", "w") as fh:
     for p, s in slides:
         fh.write(f"file '{os.path.abspath(p)}'\nduration {s}\n")
