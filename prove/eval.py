@@ -7,6 +7,25 @@ from prove.retrievers import BM25, Vector, SelfGraphRetriever
 from prove import reader
 
 K_CTX = int(os.environ.get("K_CTX", "5"))
+CONCURRENCY = int(os.environ.get("GRAPH_CONCURRENCY", "4"))
+
+
+async def search_all(r, qs):
+    """Graph queries run CONCURRENCY at a time (HydraDB serves them in parallel); latency is
+    measured per question under that load. Baselines run one at a time in process."""
+    sem, out, done = asyncio.Semaphore(CONCURRENCY), [None] * len(qs), 0
+    async def one(i, q):
+        nonlocal done
+        async with sem:
+            t0 = time.perf_counter()
+            res = r.search(q["question"], max(KS))
+            ids, path = await res if asyncio.iscoroutine(res) else res
+            out[i] = (ids, path, time.perf_counter() - t0)
+            done += 1
+            if done % 10 == 0:
+                print(f"  {r.name}: {done}/{len(qs)}", flush=True)
+    await asyncio.gather(*(one(i, q) for i, q in enumerate(qs)))
+    return out
 
 async def run():
     corpus, qs, _ = load()
@@ -18,11 +37,9 @@ async def run():
                "n_questions": len(qs), "corpus_passages": len(corpus), "llm": reader.model_name(), "methods": {}}
     for r in rets:
         rows, lat = [], []
-        for q in qs:
-            t0 = time.perf_counter()
-            res = r.search(q["question"], max(KS))
-            ids, path = await res if asyncio.iscoroutine(res) else res
-            lat.append(time.perf_counter() - t0)
+        hits = await search_all(r, qs)
+        for q, (ids, path, secs) in zip(qs, hits):
+            lat.append(secs)
             titles = [byid[i]["title"] for i in ids]
             row = {"id": q["_id"], "question": q["question"], "gold": q["answer"], "gold_titles": q["gold_titles"],
                    "sources": [{"id": i, "title": byid[i]["title"]} for i in ids], "path": path}

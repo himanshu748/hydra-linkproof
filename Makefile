@@ -1,7 +1,7 @@
 # Every number in README.md comes from `make eval`.
 PY ?= .venv/bin/python
 export PYTHONPATH := $(CURDIR)
-N_QUESTIONS ?= 200
+N_QUESTIONS ?= 100
 export N_QUESTIONS
 
 .PHONY: setup data hydradb ingest eval all clean

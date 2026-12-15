@@ -1,0 +1,29 @@
+{
+  "benchmark": "2WikiMultihopQA dev (HippoRAG 1000-question sample), store: HydraDB",
+  "n_questions": 100,
+  "corpus_passages": 2000,
+  "llm": null,
+  "methods": {
+    "bm25": {
+      "recall@2": 0.5425,
+      "recall@5": 0.645,
+      "answer_in_top5": 0.55,
+      "retrieval_ms_p50": 2.7,
+      "retrieval_cost_usd_per_q": 0.0
+    },
+    "vector-wordllama256": {
+      "recall@2": 0.45,
+      "recall@5": 0.565,
+      "answer_in_top5": 0.46,
+      "retrieval_ms_p50": 0.1,
+      "retrieval_cost_usd_per_q": 0.0
+    },
+    "selfgraph-hydradb": {
+      "recall@2": 0.6025,
+      "recall@5": 0.6825,
+      "answer_in_top5": 0.54,
+      "retrieval_ms_p50": 49056.0,
+      "retrieval_cost_usd_per_q": 0.0
+    }
+  }
+}
